@@ -1,0 +1,40 @@
+.debit-customer-detail {
+  container-type: inline-size;
+}
+
+.debit-customer-detail .p-datatable .debit-amount {
+  width: 1%;
+  padding-inline: 0.375rem;
+}
+
+.debit-customer-detail td.debit-amount {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.debit-customer-detail .debit-amount input {
+  min-width: 10ch;
+}
+
+.debit-customer-detail .debit-amount .debit-amount-input {
+  width: 12ch !important;
+  text-align: right;
+}
+
+@supports (field-sizing: content) {
+  .debit-customer-detail .debit-amount .debit-amount-input {
+    field-sizing: content;
+    width: auto !important;
+  }
+}
+
+@container (max-width: 68rem) {
+  .debit-customer-detail .p-datatable .p-frozen-column {
+    position: static;
+  }
+
+  .debit-customer-detail > form > .col-8,
+  .debit-customer-detail > form > .col-4 {
+    width: 100%;
+  }
+}

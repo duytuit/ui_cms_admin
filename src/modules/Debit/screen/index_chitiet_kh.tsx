@@ -18,6 +18,7 @@ import { Splitter, SplitterPanel } from "primereact/splitter";
 import { ExportXuatHoaDon, ExportXuatHoaDonKHInDebitAsync } from "modules/ContractFile/api";
 import { showToast } from "redux/features/toast";
 import { useDispatch } from "react-redux";
+import "./index_chitiet_kh.css";
 
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setSelectedRows}: any) => {
@@ -156,13 +157,12 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
         setParamsPaginator={_setParamsPaginator}
         filter={filter}
         setFilter={setFilter}
-        className="lg:col-9"
         openDialogAdd={()=>openDialogAdd()}
         openDialogAddName="Lập phiếu thu"
         MenuItems={items}
       >
-        <div className="col-2">Ngày công nợ</div>
-        <div className="col-2">
+        <div className="col-12 lg:col-2">Ngày công nợ</div>
+        <div className="col-6 lg:col-2">
           <MyCalendar
             dateFormat="dd/mm/yy"
             value={filter.fromDate}
@@ -170,7 +170,7 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
             className={classNames("w-full", "p-inputtext", "input-sm")}
           />
         </div>
-        <div className="col-2">
+        <div className="col-6 lg:col-2">
           <MyCalendar
             dateFormat="dd/mm/yy"
             value={filter.toDate}
@@ -178,7 +178,7 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
             className={classNames("w-full", "p-inputtext", "input-sm")}
           />
         </div>
-        <div className="col-4">
+        <div className="col-12 md:col-6 lg:col-4">
           <Dropdown
             filter
             showClear
@@ -191,7 +191,7 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
             className={classNames("dropdown-input-sm", "p-dropdown-sm")}
           />
         </div>
-         <div className="col-2">
+         <div className="col-12 md:col-6 lg:col-2">
              <div><b>Dư nợ đầu kỳ: {dunoDK ? Helper.formatCurrency(dunoDK.toString()):0}</b></div>
          </div>
       </GridForm>
@@ -473,16 +473,16 @@ useEffect(() => {
                 <Column header="Mã điều xe"/>
                 <Column style={{width: "250px"}} header="Nội dung"/>
                 <Column header="Số hóa đơn"/>
-                <Column style={{width: "150px"}} header="Dịch vụ"/>
-                <Column style={{width: "150px"}} header="Chi hộ"/>
-                <Column header="Dịch vụ"/>
-                <Column header="Chi hộ"/>
-                <Column style={{width: "150px"}} frozen alignFrozen="right" className="font-bold" header="Dịch vụ" />
-                <Column style={{width: "150px"}} frozen alignFrozen="right" className="font-bold" header="Chi hộ" />
-                <Column style={{width: "150px"}} frozen alignFrozen="right" className="font-bold" header="Còn lại" />
+                <Column headerClassName="debit-amount" header="Dịch vụ"/>
+                <Column headerClassName="debit-amount" header="Chi hộ"/>
+                <Column headerClassName="debit-amount" header="Dịch vụ"/>
+                <Column headerClassName="debit-amount" header="Chi hộ"/>
+                <Column headerClassName="debit-amount" frozen alignFrozen="right" className="font-bold" header="Dịch vụ" />
+                <Column headerClassName="debit-amount" frozen alignFrozen="right" className="font-bold" header="Chi hộ" />
+                <Column headerClassName="debit-amount" frozen alignFrozen="right" className="font-bold" header="Còn lại" />
                 <Column frozen alignFrozen="right" className="font-bold" header="" />
-                <Column style={{width: "140px"}} frozen alignFrozen="right" className="font-bold" header="Số thu dịch vụ" />
-                <Column style={{width: "140px"}} frozen alignFrozen="right" className="font-bold" header="Số thu chi hộ" />
+                <Column headerClassName="debit-amount" frozen alignFrozen="right" className="font-bold" header="Số thu dịch vụ" />
+                <Column headerClassName="debit-amount" frozen alignFrozen="right" className="font-bold" header="Số thu chi hộ" />
             </Row>
              <Row>
                 <Column />
@@ -498,8 +498,8 @@ useEffect(() => {
                 <Column />
                 <Column />
                 <Column /> 
-                <Column header={phatSinhDichVuHeader} frozen alignFrozen="right" className="font-bold"/>
-                <Column header={phatSinhChiHoHeader} frozen alignFrozen="right" className="font-bold"/>
+                <Column headerClassName="debit-amount" header={phatSinhDichVuHeader} frozen alignFrozen="right" className="font-bold"/>
+                <Column headerClassName="debit-amount" header={phatSinhChiHoHeader} frozen alignFrozen="right" className="font-bold"/>
                 <Column frozen alignFrozen="right" className="font-bold"/>
                 <Column frozen alignFrozen="right" className="font-bold"/>
                 <Column frozen alignFrozen="right" className="font-bold"/>
@@ -509,7 +509,7 @@ useEffect(() => {
     );
   return (
     <>
-      <div className="card">
+      <div className="card debit-customer-detail">
         <Header
           _paramsPaginator={paramsPaginator}
           _setParamsPaginator={setParamsPaginator}
@@ -533,7 +533,6 @@ useEffect(() => {
                         scrollable
                         scrollHeight="flex"
                         style={{ flex: 1 }}
-                        tableStyle={{ minWidth: "2300px" }} // ép bảng rộng hơn để có scroll ngang
                       >
                         <Column field="accounting_date" body={(e: any) => DateBody(e.accounting_date)} filter showFilterMenu={false} filterMatchMode="contains" />
                         <Column field="customerAbb"
@@ -569,7 +568,7 @@ useEffect(() => {
                           }} 
                           footer={getSumColumn("thanhtien_dv")}
                           footerStyle={{ fontWeight: "bold" }}
-                          style={{ textAlign: 'right' }}
+                          className="debit-amount"
                         />
                         <Column // chi hộ
                           body={(row: any) =>{
@@ -577,19 +576,19 @@ useEffect(() => {
                           }} 
                           footer={getSumColumn("thanhtien_ch")}
                           footerStyle={{ fontWeight: "bold" }}
-                          style={{ textAlign: 'right' }}
+                          className="debit-amount"
                         />
                         <Column 
                           body={(row: any) =>{
                             return Helper.formatCurrency(row.dathu_dv.toString());
                           }}
-                          style={{ textAlign: 'right' }}
+                          className="debit-amount"
                         />
                         <Column 
                           body={(row: any) =>{
                             return Helper.formatCurrency(row.dathu_ch.toString());
                           }} 
-                          style={{ textAlign: 'right' }}
+                          className="debit-amount"
                         />
                         <Column  // còn dịch vụ
                           body={(row: any) =>{
@@ -597,10 +596,9 @@ useEffect(() => {
                           }} 
                           footer={getSumColumn("conlai_dv_view")}
                           footerStyle={{ fontWeight: "bold" }}
-                          style={{ textAlign: 'right' }}
-                          frozen 
+                          frozen
                           alignFrozen="right" 
-                          className="font-bold" 
+                          className="debit-amount font-bold"
                           />
                         <Column  // còn chi hộ
                           body={(row: any) =>{
@@ -608,10 +606,9 @@ useEffect(() => {
                           }} 
                           footer={getSumColumn("conlai_ch_view")}
                           footerStyle={{ fontWeight: "bold" }}
-                          style={{ textAlign: 'right' }}
-                          frozen 
+                          frozen
                           alignFrozen="right" 
-                          className="font-bold" 
+                          className="debit-amount font-bold"
                         />
                         <Column // còn lại tổng
                           body={(row: any) =>{
@@ -619,10 +616,9 @@ useEffect(() => {
                           }} 
                           footer={getSumColumn("conlai_tong")}
                           footerStyle={{ fontWeight: "bold" }}
-                          style={{ textAlign: 'right' }}
-                          frozen 
+                          frozen
                           alignFrozen="right" 
-                          className="font-bold"
+                          className="debit-amount font-bold"
                         />
                         <Column
                           header={
@@ -687,7 +683,7 @@ useEffect(() => {
                             const conlai = thanh_tien - (row.receipt_total || 0);
                             return (
                               <Input
-                                  className="w-full input-sm"
+                                  className="input-sm debit-amount-input"
                                   value={Helper.formatCurrency(String(row.conlai_dv > 0 ? row.conlai_dv : conlai))}
                                   onChange={(e: any) => {
                                     const newValue = parseInt(e.target.value.replace(/\D/g, ""), 10);
@@ -713,7 +709,7 @@ useEffect(() => {
                                 />
                             );
                           }
-                        }} frozen alignFrozen="right" className="font-bold"/>
+                        }} frozen alignFrozen="right" className="debit-amount font-bold"/>
                         <Column 
                         
                         body={(row:any, options:any) => {
@@ -728,7 +724,7 @@ useEffect(() => {
                             const conlai = thanh_tien - (row.receipt_total || 0);
                             return (
                               <Input
-                                  className="w-full input-sm"
+                                  className="input-sm debit-amount-input"
                                   value={Helper.formatCurrency(String(row.conlai_ch > 0 ? row.conlai_ch : conlai))}
                                   onChange={(e: any) => {
                                     const newValue = parseInt(e.target.value.replace(/\D/g, ""), 10);
@@ -754,7 +750,7 @@ useEffect(() => {
                                 />
                             );
                           }
-                        }} frozen alignFrozen="right" className="font-bold"/>
+                        }} frozen alignFrozen="right" className="debit-amount font-bold"/>
                         <Column field="receipt_codes" frozen alignFrozen="right" filter showFilterMenu={false} filterMatchMode="contains" />
                       </DataTableClient>
                   </div>
