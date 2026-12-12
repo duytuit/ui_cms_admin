@@ -1,3 +1,4 @@
+import { truncateReceiptApiAmount } from "../receiptAmount";
 import { useEffect, useMemo, useState } from "react";
 import { Column, DataTableClient, DateBody, } from "components/common/DataTable";
 import { Dropdown, GridForm } from "components/common/ListForm";
@@ -94,7 +95,6 @@ export default function ListBaoCaoTienMat() {
       lydo: { value: null, matchMode: FilterMatchMode.CONTAINS },
       });
   const [displayData, setDisplayData] = useState<any[]>([]);
-   const [dunoDK, setdunoDK] = useState<number>(0);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(20);
   const [paramsPaginator, setParamsPaginator] = useState({
@@ -118,15 +118,11 @@ export default function ListBaoCaoTienMat() {
     params: paramsPaginator,
     debounce: 500,
   });
-   useEffect(() => {
-    if (!data) return;
-    handleParamUrl(paramsPaginator);
-    setdunoDK(0)
-    if (SoQuyDauKy && SoQuyDauKy[0]) {
-      const soDuDauKy = SoQuyDauKy[0]?.so_du_dau_ky || 0;
-      setdunoDK(soDuDauKy);
+  const dunoDK = truncateReceiptApiAmount(SoQuyDauKy?.[0]?.so_du_dau_ky);
 
-      let ton = soDuDauKy;
+  useEffect(() => {
+      handleParamUrl(paramsPaginator);
+      let ton = dunoDK;
 
       const dataRows = [...(data?.data || [])];
 
@@ -139,14 +135,14 @@ export default function ListBaoCaoTienMat() {
       });
 
       const withTon = dataRows.map((row: any) => {
-          const total = Number(row.total || 0);
+          const total = truncateReceiptApiAmount(row.total);
 
           if (row.iecat_type === 0) {
-              ton = Math.round(ton + total);
+              ton += total;
           }
 
           if (row.iecat_type === 1) {
-              ton = Math.round(ton - total);
+              ton -= total;
           }
 
           const _lydochi = DMExpense.find((x: any) => x.id === row.income_expense_category_id);
@@ -166,6 +162,7 @@ export default function ListBaoCaoTienMat() {
 
           return {
               ...row,
+              total,
               ton,
               tendoituong,
               lydo: _lydochi?.name,
@@ -174,22 +171,9 @@ export default function ListBaoCaoTienMat() {
           };
       });
 
-      // 2️⃣ sort DESC để hiển thị
-      //  withTon.sort((a: any, b: any) => {
-      //     const dateDiff =
-      //         new Date(b.accounting_date).getTime() -
-      //         new Date(a.accounting_date).getTime();
-
-      //     if (dateDiff !== 0) return dateDiff;
-
-      //     return b.id - a.id; // 👈 tie-break bằng id
-      // });
-      console.log(withTon);
       setDisplayData(withTon);
-  }
-   
-  }, [ data,
-   SoQuyDauKy,
+  }, [data,
+   dunoDK,
    paramsPaginator,
    DMExpense,
    DMQuy,

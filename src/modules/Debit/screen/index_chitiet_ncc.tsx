@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Column, DataTableClient, DateBody, } from "components/common/DataTable";
 import { Dropdown, GridForm, Input, } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { useListSupplierDetailWithState } from "modules/partner/service";
@@ -23,8 +23,8 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
   const [filter, setFilter] = useState({
     name: "",
     supplierDetailId: "",
-    fromDate: Helper.lastWeekString(),
-    toDate: Helper.toDayString(),
+    fromDate: _paramsPaginator.fromDate,
+    toDate: _paramsPaginator.toDate,
   });
   const dispatch = useDispatch();
   const [visible, setVisible] = useState(false);
@@ -147,20 +147,13 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
 };
 
 export default function ListChiTietNCC() {
-  const { handleParamUrl } = useHandleParamUrl();
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [displayData, setDisplayData] = useState<any[]>([]);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(12);
   const { data: suppliers } = useListSupplierDetailWithState({status: 2});
   const { data: employees } = useListEmployeeWithState({});
-  const [paramsPaginator, setParamsPaginator] = useState({
-    pageNum: 1,
-    pageSize: 20,
-    first: 0,
-    render: false,
-    keyword: "",
-  });
+  const [paramsPaginator, setParamsPaginator] = useDebitDetailParams();
   const [filters, setFilters] = useState({
       fileNumber: "",
       supplierAbb:"",
@@ -363,7 +356,6 @@ const applyFilters = (rows: any[]) => {
 useEffect(() => {
     if (!data) return;
 
-    handleParamUrl(paramsPaginator);
     console.log(suppliers);
     
     const mapped = (data?.data || []).map((row: any) => {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody, } from "components/common/DataTable";
 import { Dropdown, GridForm, Input } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { loaiHang, loaiToKhai, nghiepVu, phatSinh, tinhChat, transportation_cost } from "utils";
@@ -53,8 +53,8 @@ const Header = ({ _setParamsPaginator, _paramsPaginator,refreshDebitDispatch }: 
   const [filter, setFilter] = useState({
     name: "",
     customerDetailId: "",
-    fromDate: Helper.lastWeekString(),
-    toDate: Helper.toDayString(),
+    fromDate: _paramsPaginator.fromDate,
+    toDate: _paramsPaginator.toDate,
   });
   const [visible, setVisible] = useState(false);
   const { data: customerDetails } = useListCustomerDetailWithState({status: 1});
@@ -163,7 +163,6 @@ const Header = ({ _setParamsPaginator, _paramsPaginator,refreshDebitDispatch }: 
 };
 
 export default function ListCreateDispatch() {
-  const { handleParamUrl } = useHandleParamUrl();
   const [selectedDetail, setSelectedDetail] = useState<any[]>([]);
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [selectedDebitDispatchRows, setSelectedDebitDispatchRows] = useState<any[]>([]);
@@ -176,13 +175,7 @@ export default function ListCreateDispatch() {
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(20);
   const {data: partners } = useListPartnerDetailWithState({});
-  const [paramsPaginator, setParamsPaginator] = useState({
-    pageNum: 1,
-    pageSize: 500,
-    first: 0,
-    render: false,
-    keyword: "",
-  });
+  const [paramsPaginator, setParamsPaginator] = useDebitDetailParams(500);
     const [filters, setFilters] = useState({  
       global: { value: null, matchMode: FilterMatchMode.CONTAINS },
       file_number: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -230,7 +223,6 @@ export default function ListCreateDispatch() {
   // ✅ Client-side pagination
   useEffect(() => {
     if (!data) return;
-    handleParamUrl(paramsPaginator);
     const mapped = (data?.data || []).map((row: any) => {
       const cus = partners.find((x: any) => x.id === row.customer_detail_id);
       const _tinhChat = tinhChat.find((x: any) => x.feature === row.feature);

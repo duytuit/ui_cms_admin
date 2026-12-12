@@ -1,6 +1,6 @@
 
 import { AddForm, InputForm } from "components/common/AddForm";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Column, DataTable, Panel } from "components/uiCore";
 import { showToast } from "redux/features/toast";
@@ -23,6 +23,8 @@ export default function UpdateMuaHang() {
   const [infos, setInfos] = useState<any>({accountingDate:Helper.toDayString()});
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const listRoute = "/debit/ListMuaHang" + search;
   const handleSubmit = (e: any) => {
     e.preventDefault();
     if (productMuaHang.length === 0) {
@@ -49,7 +51,7 @@ export default function UpdateMuaHang() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/debit/ListMuaHang");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -68,7 +70,7 @@ export default function UpdateMuaHang() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/debit/ListMuaHang");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -152,7 +154,7 @@ export default function UpdateMuaHang() {
         title="Mua hàng"
         loading={loading}
         onSubmit={handleSubmit}
-        routeList="/debit/ListMuaHang"
+        routeList={listRoute}
       >
         <div className="field">
           <Panel header="Thông tin">

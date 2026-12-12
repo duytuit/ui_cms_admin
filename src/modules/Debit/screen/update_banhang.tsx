@@ -1,6 +1,6 @@
 
 import { AddForm, InputForm } from "components/common/AddForm";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "components/uiCore";
 import { showToast } from "redux/features/toast";
@@ -19,6 +19,8 @@ export default function UpdateBanHang() {
   const [infos, setInfos] = useState<any>({vat:0,typeDoiTuong:0,accountingDate:Helper.toDayString(),formOfPayment:1 });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const listRoute = "/debit/ListBanHang" + search;
   const handleSubmit = (e: any) => {
     e.preventDefault();
     infos.price = Helper.toInt(infos.price)
@@ -41,7 +43,7 @@ export default function UpdateBanHang() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/debit/ListBanHang");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -60,7 +62,7 @@ export default function UpdateBanHang() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/debit/ListBanHang");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -125,7 +127,7 @@ export default function UpdateBanHang() {
         title="Bán hàng"
         loading={loading}
         onSubmit={handleSubmit}
-        routeList="/debit/ListBanHang"
+        routeList={listRoute}
       >
         <div className="field">
           <Panel header="Thông tin">

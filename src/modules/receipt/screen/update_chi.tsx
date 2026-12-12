@@ -1,7 +1,7 @@
-import { normalizeExpenseInput, parseReceiptAmount, receiptTotal } from "./receiptAmount";
+import { normalizeExpenseInput, parseReceiptAmount, expenseTotal, truncateReceiptApiAmount } from "./receiptAmount";
 
 import { AddForm, InputForm } from "components/common/AddForm";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Column, DataTable, Panel, RadioButton } from "components/uiCore";
 import { showToast } from "redux/features/toast";
@@ -29,13 +29,15 @@ export default function UpdateReceiptChi() {
   const [infos, setInfos] = useState<any>({vat:0,object:0,objectId:0,accountingDate:Helper.toDayString(),formOfPayment:1 });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const listRoute = "/receipt/ListReceiptChi" + search;
   const handleSubmit = (e: any) => {
     e.preventDefault();
     infos.typeReceipt = 8
     infos.prefixCode = "PC"
     infos.listProduct = listProduct.map(row => ({
       ...row, amount: parseReceiptAmount(row.amount),
-      vat: Number(row.vat) || 0, thanhTien: receiptTotal(row.amount, row.vat),
+      vat: Number(row.vat) || 0, thanhTien: expenseTotal(row.amount, row.vat),
     }))
     let info = {
       ...infos, 
@@ -59,7 +61,7 @@ export default function UpdateReceiptChi() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/receipt/ListReceiptChi");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -78,7 +80,7 @@ export default function UpdateReceiptChi() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/receipt/ListReceiptChi");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -183,10 +185,10 @@ export default function UpdateReceiptChi() {
             GetBank(detail.bankId)
             const _nguoitao = employees.find((x: any) => x.user_id === detail.updatedBy);
             setEmployeeInfo(_nguoitao);
-            setListProduct((detail.receiptDetails || []).map((row: any) => ({
-              ...row, amount: parseReceiptAmount(row.amount),
-              thanhTien: receiptTotal(row.amount, row.vat),
-            })));
+            setListProduct((detail.receiptDetails || []).map((row: any) => {
+              const amount = truncateReceiptApiAmount(row.amount);
+              return { ...row, amount, thanhTien: expenseTotal(amount, row.vat) };
+            }));
              if(detail.object === 0){
                 setDoiTuongOptions(partnerOptions)
               }else if(detail.object === 1){
@@ -219,7 +221,7 @@ export default function UpdateReceiptChi() {
         title="phiếu chi"
         loading={loading}
         onSubmit={handleSubmit}
-        routeList="/receipt/ListReceiptChi"
+        routeList={listRoute}
         route={Number(id) ? "/receipt/update" : "/receipt/create"}
       >
         <div className="field">
@@ -515,7 +517,7 @@ export default function UpdateReceiptChi() {
                         const previous = Helper.formatCurrency(String(row.amount || 0));
                         const input = Helper.formatCurrency(normalizeExpenseInput(e.target.value, previous));
                         rowData.amount = parseReceiptAmount(input);
-                        rowData.thanhTien = receiptTotal(rowData.amount, rowData.vat);
+                        rowData.thanhTien = expenseTotal(rowData.amount, rowData.vat);
                         const index = updated.findIndex((item) => item === row);
                         updated[index] = rowData;
                         setListProduct(updated);
@@ -543,7 +545,7 @@ export default function UpdateReceiptChi() {
                         const vatValue = Number(e.value) || 0;
                         const updated = [...listProduct];
                         const row = { ...updated[opt.rowIndex] };
-                        const thanhTien = receiptTotal(row.amount, vatValue);
+                        const thanhTien = expenseTotal(row.amount, vatValue);
                         updated[opt.rowIndex] = {
                           ...row,
                           vat: vatValue,
@@ -561,13 +563,13 @@ export default function UpdateReceiptChi() {
                   header="Thành tiền"
                   body={(_: any, opt: any) => {
                     const row = listProduct[opt.rowIndex];
-                    const thanhTien = receiptTotal(row.amount, row.vat);
+                    const thanhTien = expenseTotal(row.amount, row.vat);
                     return Helper.formatCurrency(thanhTien.toString());
                   }}
                   footer={Helper.formatCurrency(
                     listProduct
                       .reduce((sum, item) => {
-                        return sum + receiptTotal(item.amount, item.vat);
+                        return sum + expenseTotal(item.amount, item.vat);
                       }, 0)
                       .toString()
                   )}
@@ -632,7 +634,7 @@ export default function UpdateReceiptChi() {
               id="total_thanhtien"
               value={Helper.formatCurrency((listProduct
                 .reduce((sum, item) => {
-                  return sum + receiptTotal(item.amount, item.vat);
+                  return sum + expenseTotal(item.amount, item.vat);
                 }, 0))
                 .toString()
               )}

@@ -1,3 +1,4 @@
+import { truncateReceiptApiAmount } from "./receiptAmount";
 import { useEffect, useState } from "react";
 import { Column, TimeBody, DataTableClient, DateBody } from "components/common/DataTable";
 import { Dropdown, GridForm } from "components/common/ListForm";
@@ -133,6 +134,8 @@ export default function BaoCaoChiTietThuChi() {
                         const _typeReceipt = typeReceipt.find((x: any) => x.typeReceipt === row.type_receipt);
                         return {
                             ...row,
+                            amount: truncateReceiptApiAmount(row.amount),
+                            total_amount: truncateReceiptApiAmount(row.total_amount),
                             id_key: `${row.id}_${i}`,
                             lydo : _lydo?.name,
                             tenquy: _tenquy?.fund_name,
@@ -157,7 +160,7 @@ export default function BaoCaoChiTietThuChi() {
         });
 
         const sum = filtered.reduce((acc: any, item: any) => {
-            const val = parseInt(item[field]?.toString().replace(/\D/g, ""), 10) || 0;
+            const val = item[field];
             return acc + val;
         }, 0);
 

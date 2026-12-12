@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RenderHeader, StatusBody, ActionBody, Column, TimeBody, DataTableClient, DateBody, ActionBodyWithIds } from "components/common/DataTable";
 import { Calendar, CalendarY, Dropdown, GridForm, Input } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { typeDebit } from "utils";
@@ -20,7 +20,12 @@ import { FilterMatchMode } from "primereact/api";
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator, selected ,refreshHasDebitDispatch}: any) => {
     const [visible, setVisible] = useState(false);
-    const [filter, setFilter] = useState({ name: "", customerDetailId: "" ,fromDate:Helper.lastWeekString(),toDate:Helper.toDayString()});
+    const [filter, setFilter] = useState({
+        name: "",
+        customerDetailId: "",
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
+    });
     const { data: customerDetails } = useListCustomerDetailWithState({status:1});
     // --- chuyển sang options bằng useMemo ---
     const customerOptions = useMemo(() => {
@@ -112,7 +117,6 @@ const Header = ({ _setParamsPaginator, _paramsPaginator, selected ,refreshHasDeb
 
 export default function ListContractFileBangKe() {
     const employeeInfo = localStorage.getItem('employeeInfo') ? JSON.parse(localStorage.getItem('employeeInfo') || '{}') : null;
-    const { handleParamUrl } = useHandleParamUrl();
      const [filters, setFilters] = useState({
         global: { value: null, matchMode: FilterMatchMode.CONTAINS },
         customerName: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -147,14 +151,11 @@ export default function ListContractFileBangKe() {
     const [visible, setVisible] = useState(false);
     const [first, setFirst] = useState(0);
     const [rows, setRows] = useState(20);
-    const [paramsPaginator, setParamsPaginator] = useState({
-      pageNum: 1,
-      pageSize: 20,
-      first: 0,
-      render: false,
-      keyword: "",
-      EmployeeId:employeeInfo?.id
-    });
+    const [listParams, setParamsPaginator] = useDebitDetailParams();
+    const paramsPaginator = useMemo(
+        () => ({ ...listParams, EmployeeId: employeeInfo?.id }),
+        [listParams, employeeInfo?.id]
+    );
     const { data, loading, error, refresh } = useListContractFileNotService({ params: paramsPaginator, debounce: 500,});
     const { data: debitService, refresh:refreshHasDebitDispatch } = useListContractFileHasDebitService({ params: {...paramsPaginator,},debounce: 500,});
     const { data: listCustomer } = useListCustomerDetailWithState({status: 1});
@@ -174,7 +175,6 @@ export default function ListContractFileBangKe() {
     useEffect(() => {
         if (!data) return;
         console.log(listCustomer);
-        handleParamUrl(paramsPaginator);
         const mapped = (data?.data || []).map((row: any) => {
             const cus = listCustomer.find((x: any) => x.id === row.customer_detail_id);
             const _user = listUser.find((x: any) => x.id === row.updated_by);

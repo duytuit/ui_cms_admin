@@ -1,6 +1,6 @@
 
 import { AddForm, InputForm } from "components/common/AddForm";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "components/uiCore";
 import { showToast } from "redux/features/toast";
@@ -26,6 +26,8 @@ export default function UpdateContractFile() {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const listRoute = "/ContractFile/list" + search;
     // ===== LIST PARTNER & EMPLOYEE =====
   const { data: partnerDetails } = useListPartnerDetail({ params: { status: 1 }, debounce: 500 });
   const { data: employees } = useListEmployee({ params: { keyword: "abc" }, debounce: 500 });
@@ -89,7 +91,7 @@ export default function UpdateContractFile() {
       if (response.data.status) {
         if (!info.id) setInfos({ ...refreshObject(infos), status: true });
         dispatch(showToast({ ...listToast[0], detail: response.data.message }));
-        navigate('/ContractFile/list');
+        navigate(listRoute);
       } else {
         dispatch(showToast({ ...listToast[2], detail: response.data.message }));
       }
@@ -121,7 +123,7 @@ export default function UpdateContractFile() {
         title="theo dõi số file"
         loading={loading}
         onSubmit={handleSubmit}
-        routeList="/ContractFile/list"
+        routeList={listRoute}
         route={Number(id) ? "/ContractFile/update" : "/ContractFile/add"}
       >
         <div className="field">

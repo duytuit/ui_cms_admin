@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RenderHeader, StatusBody, ActionBody, Column, TimeBody, DataTableClient, DateBody, ActionBodyWithIds } from "components/common/DataTable";
 import { Calendar, CalendarY, Dropdown, GridForm, Input } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { loaiToKhai, statusOptions, typeDebit } from "utils";
@@ -24,7 +24,12 @@ import { FilterMatchMode } from "primereact/api";
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator, selected ,refreshHasDebitDispatch}: any) => {
     const [visible, setVisible] = useState(false);
-    const [filter, setFilter] = useState({ name: "", customerDetailId: "" ,fromDate:Helper.lastWeekString(),toDate:Helper.toDayString()});
+    const [filter, setFilter] = useState({
+        name: "",
+        customerDetailId: "",
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
+    });
     const { data: customerDetails } = useListCustomerDetailWithState({status:1});
     // --- chuyển sang options bằng useMemo ---
     const customerOptions = useMemo(() => {
@@ -117,7 +122,6 @@ const Header = ({ _setParamsPaginator, _paramsPaginator, selected ,refreshHasDeb
 
 export default function ListConfirmContractFileBangKe() {
     const employeeInfo = localStorage.getItem('employeeInfo') ? JSON.parse(localStorage.getItem('employeeInfo') || '{}') : null;
-    const { handleParamUrl } = useHandleParamUrl();
     const [selectedDebitServiceRows, setSelectedDebitServiceRows] = useState<any[]>([]);
     const [displayDebitServiceData, setDisplayDebitServiceData] = useState<any[]>([]);
     const [selectedDetail, setSelectedDetail] = useState<any[]>([]);
@@ -125,13 +129,7 @@ export default function ListConfirmContractFileBangKe() {
     const [visible, setVisible] = useState(false);
     const [first, setFirst] = useState(0);
     const [rows, setRows] = useState(20);
-    const [paramsPaginator, setParamsPaginator] = useState({
-      pageNum: 1,
-      pageSize: 20,
-      first: 0,
-      render: false,
-      keyword: "",
-    });
+    const [paramsPaginator, setParamsPaginator] = useDebitDetailParams();
     const [filters, setFilters] = useState({
         global: { value: null, matchMode: FilterMatchMode.CONTAINS },
         file_number: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -160,7 +158,6 @@ export default function ListConfirmContractFileBangKe() {
     // ✅ Client-side pagination
     useEffect(() => {
         if (!debitService) return;
-        handleParamUrl(paramsPaginator);
          // gom debits
          const dataArray = Array.isArray(debitService?.data) ? debitService.data : [];
          const groupedHasDebitService = Object.values(

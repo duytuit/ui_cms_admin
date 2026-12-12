@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody, ActionBodyWithIds } from "components/common/DataTable";
 import { Dropdown, GridForm, Input } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { typeDebit } from "utils";
@@ -17,7 +17,12 @@ import UpdateDebitNangHa from "./update_service_nh";
 
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator }: any) => {
-    const [filter, setFilter] = useState({ name: "", customerDetailId: "" ,fromDate:Helper.lastWeekString(),toDate:Helper.toDayString()});
+    const [filter, setFilter] = useState({
+        name: "",
+        customerDetailId: "",
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
+    });
     const { data: customerDetails } = useListCustomerDetailWithState({status:1});
     // --- chuyển sang options bằng useMemo ---
     const customerOptions = useMemo(() => {
@@ -86,7 +91,6 @@ const Header = ({ _setParamsPaginator, _paramsPaginator }: any) => {
 
 export default function ListContractFileNangHa() {
     const employeeInfo = localStorage.getItem('employeeInfo') ? JSON.parse(localStorage.getItem('employeeInfo') || '{}') : null;
-    const { handleParamUrl } = useHandleParamUrl();
     const [selectedDebitServiceRows, setSelectedDebitServiceRows] = useState<any[]>([]);
     const [displayDebitServiceData, setDisplayDebitServiceData] = useState<any[]>([]);
     const [selectedDetail, setSelectedDetail] = useState<any[]>([]);
@@ -97,14 +101,11 @@ export default function ListContractFileNangHa() {
     const [visible, setVisible] = useState(false);
     const [first, setFirst] = useState(0);
     const [rows, setRows] = useState(20);
-    const [paramsPaginator, setParamsPaginator] = useState({
-      pageNum: 1,
-      pageSize: 20,
-      first: 0,
-      render: false,
-      keyword: "",
-      EmployeeId:employeeInfo?.id
-    });
+    const [listParams, setParamsPaginator] = useDebitDetailParams();
+    const paramsPaginator = useMemo(
+        () => ({ ...listParams, EmployeeId: employeeInfo?.id }),
+        [listParams, employeeInfo?.id]
+    );
     const { data, loading, error, refresh } = useListContractFileNotDebitNangHa({ params: paramsPaginator, debounce: 500,});
     const { data: debitService, refresh:refreshHasDebitDispatch } = useListContractFileHasDebitNangHa({ params: {...paramsPaginator,},debounce: 500,});
     const { data: listCustomer } = useListPartnerDetailWithState({});
@@ -123,7 +124,6 @@ export default function ListContractFileNangHa() {
     // ✅ Client-side pagination
     useEffect(() => {
         if (!data) return;
-        handleParamUrl(paramsPaginator);
         const mapped = (data?.data || []).map((row: any) => {
             const cus = listCustomer.find((x: any) => x.id === row.customer_detail_id);
             const _user = listUser.find((x: any) => x.id === row.updated_by);

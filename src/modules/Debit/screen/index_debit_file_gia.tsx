@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody, ActionBodyWithIds } from "components/common/DataTable";
 import { Dropdown, GridForm, Input } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { listToast, typeDebit } from "utils";
@@ -26,7 +26,12 @@ import {
 
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refreshHasFileGia,_setSelectedRows}: any) => {
-    const [filter, setFilter] = useState({ name: "", customerDetailId: "" ,fromDate:Helper.lastWeekString(),toDate:Helper.toDayString()});
+    const [filter, setFilter] = useState({
+        name: "",
+        customerDetailId: "",
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
+    });
     const { data: customerDetails } = useListCustomerDetailWithState({status:1});
     const [visible, setVisible] = useState(false);
      const dispatch = useDispatch();
@@ -310,7 +315,6 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refreshHasFil
 
 export default function ListFileGia() {
     const employeeInfo = localStorage.getItem('employeeInfo') ? JSON.parse(localStorage.getItem('employeeInfo') || '{}') : null;
-    const { handleParamUrl } = useHandleParamUrl();
     const [selectedFileGiaRows, setSelectedFileGiaRows] = useState<any[]>([]);
     const [displayFileGia, setDisplayFileGia] = useState<any[]>([]);
     const [selectedDetail, setSelectedDetail] = useState<any[]>([]);
@@ -319,14 +323,11 @@ export default function ListFileGia() {
     const [selectedIdEdit, setSelectedIdEdit] = useState<any>();
     const [visible, setVisible] = useState(false);
     const [visibleEdit, setVisibleEdit] = useState(false);
-    const [paramsPaginator, setParamsPaginator] = useState({
-      pageNum: 1,
-      pageSize: 20,
-      first: 0,
-      render: false,
-      keyword: "",
-      EmployeeId:employeeInfo?.id
-    });
+    const [listParams, setParamsPaginator] = useDebitDetailParams();
+    const paramsPaginator = useMemo(
+        () => ({ ...listParams, EmployeeId: employeeInfo?.id }),
+        [listParams, employeeInfo?.id]
+    );
     const [filters, setFilters] = useState({
         global: { value: null, matchMode: FilterMatchMode.CONTAINS },
         file_number: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -365,7 +366,6 @@ export default function ListFileGia() {
     // ✅ Client-side pagination
     useEffect(() => {
         if (!data) return;
-        handleParamUrl(paramsPaginator);
         const mapped = (data?.data || []).map((row: any) => {
             const cus = listCustomer.find((x: any) => x.id === row.customer_detail_id);
             const _user = listUser.find((x: any) => x.id === row.updated_by);

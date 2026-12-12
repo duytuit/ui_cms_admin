@@ -13,7 +13,7 @@ import { listToast, TypeDebitDKKH } from "utils";
 import { ColumnGroup } from "primereact/columngroup";
 import { Row } from "primereact/row";
 import UpdatePhieuThuKH from "modules/receipt/screen/update_phieuthu_kh";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { Splitter, SplitterPanel } from "primereact/splitter";
 import { ExportXuatHoaDon, ExportXuatHoaDonKHInDebitAsync } from "modules/ContractFile/api";
 import { showToast } from "redux/features/toast";
@@ -22,13 +22,12 @@ import "./index_chitiet_kh.css";
 
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setSelectedRows}: any) => {
-  const { handleParamUrl } = useHandleParamUrl();
   const dispatch = useDispatch();
   const [filter, setFilter] = useState({
     name: "",
     customerDetailId: "",
-    fromDate: Helper.lastWeekString(),
-    toDate: Helper.toDayString(),
+    fromDate: _paramsPaginator.fromDate,
+    toDate: _paramsPaginator.toDate,
   });
   const [dunoDK, setdunoDK] = useState<number>(0);
   const [visible, setVisible] = useState(false);
@@ -211,20 +210,13 @@ const Header = ({ _setParamsPaginator, _paramsPaginator ,selected ,refresh,_setS
 };
 
 export default function ListChiTietKH() {
-  const { handleParamUrl } = useHandleParamUrl();
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [displayData, setDisplayData] = useState<any[]>([]);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(12);
   const { data: customers } = useListCustomerDetailWithState({status: 1});
   const { data: employees } = useListEmployeeWithState({});
-  const [paramsPaginator, setParamsPaginator] = useState({
-    pageNum: 1,
-    pageSize: 20,
-    first: 0,
-    render: false,
-    keyword: "",
-  });
+  const [paramsPaginator, setParamsPaginator] = useDebitDetailParams();
   const [filters, setFilters] = useState({
       fileNumber: "",
       customerAbb:"",
@@ -415,7 +407,6 @@ const applyFilters = (rows: any[]) => {
 useEffect(() => {
     if (!data) return;
 
-    handleParamUrl(paramsPaginator);
 
     const mapped = (data?.data || []).map((row: any) => {
         const cus = customers.find((x: any) => x.id === row.customer_detail_id);

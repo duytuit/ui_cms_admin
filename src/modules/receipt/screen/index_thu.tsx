@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody } from "components/common/DataTable";
 import { Dropdown, GridForm, Input } from "components/common/ListForm";
@@ -24,8 +25,8 @@ const Header = ({ _setParamsPaginator, _paramsPaginator }: any) => {
   const [filter, setFilter] = useState({
     name: "",
     customerDetailId: "",
-    fromDate: Helper.lastWeekString(),
-    toDate: Helper.toDayString(),
+    fromDate: _paramsPaginator.fromDate,
+    toDate: _paramsPaginator.toDate,
   });
   const { data: customerDetails } = useListCustomerDetailWithState({ status: 1});
   // --- chuyển sang options bằng useMemo ---
@@ -125,14 +126,17 @@ export default function ListReceiptThu() {
     const [visible, setVisible] = useState(false);
     const [selectedId, setSelectedId] = useState<any>();
     const [accountingDate, setAccountingDate] = useState<any>();
-    const [paramsPaginator, setParamsPaginator] = useState({
+    const [searchParams] = useSearchParams();
+    const [paramsPaginator, setParamsPaginator] = useState(() => ({
+        fromDate: searchParams.get("fromDate") ?? Helper.lastWeekString(),
+        toDate: searchParams.get("toDate") ?? Helper.toDayString(),
         pageNum: 1,
         pageSize: 20,
         first: 0,
         render: false,
         type: CategoryEnum.country,
         keyword: "",
-    });
+    }));
     const { data, loading, error, refresh } = useListReceiptThu({
         params: {...paramsPaginator},
         debounce: 500,
@@ -260,7 +264,14 @@ export default function ListReceiptThu() {
                                           return ActionBody(
                                               row,
                                               "/receipt/detail/thu",
-                                              { route: "/receipt/delete", action: deleteReceipt },
+                                              {
+                                                route: "/receipt/delete",
+                                                action: deleteReceipt,
+                                                params: {
+                                                  fromDate: paramsPaginator.fromDate ?? "",
+                                                  toDate: paramsPaginator.toDate ?? "",
+                                                },
+                                              },
                                               paramsPaginator,
                                               setParamsPaginator
                                           );

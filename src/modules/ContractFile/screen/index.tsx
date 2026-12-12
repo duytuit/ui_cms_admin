@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActionBody,
@@ -22,7 +23,7 @@ import { useListContractFile } from "../service";
 import { loaiHang, loaiToKhai, nghiepVu, phatSinh, tinhChat } from "utils";
 import { useListCustomerDetailWithState } from "modules/partner/service";
 import { useListUserWithState } from "modules/user/service";
-import { Checkbox, Dialog } from "components/uiCore";
+import { Button, Checkbox, Dialog } from "components/uiCore";
 import { useListEmployeeWithState } from "modules/employee/service";
 import { Helper } from "utils/helper";
 import { Splitter } from "primereact/splitter";
@@ -33,8 +34,8 @@ const Header = ({ _setParamsPaginator, _paramsPaginator }: any) => {
   const [filter, setFilter] = useState({
     name: "",
     customerDetailId: "",
-    fromDate: Helper.lastWeekString(),
-    toDate: Helper.toDayString(),
+    fromDate: _paramsPaginator.fromDate,
+    toDate: _paramsPaginator.toDate,
   });
   const { data: customerDetails } = useListCustomerDetailWithState({ status: 1});
   // --- chuyển sang options bằng useMemo ---
@@ -152,13 +153,20 @@ export default function ListContractFile() {
           container_code: { value: null, matchMode: FilterMatchMode.CONTAINS },
           note: { value: null, matchMode: FilterMatchMode.CONTAINS },
           });
-  const [paramsPaginator, setParamsPaginator] = useState({
+  const [searchParams] = useSearchParams();
+  const [paramsPaginator, setParamsPaginator] = useState(() => ({
+    fromDate: searchParams.get("fromDate") ?? Helper.lastWeekString(),
+    toDate: searchParams.get("toDate") ?? Helper.toDayString(),
     pageNum: 1,
     pageSize: 20,
     first: 0,
     render: false,
     keyword: "",
-  });
+  }));
+  const dateRange = new URLSearchParams({
+    fromDate: paramsPaginator.fromDate ?? "",
+    toDate: paramsPaginator.toDate ?? "",
+  }).toString();
   const { data, loading, error, refresh } = useListContractFile({
     params: paramsPaginator,
     debounce: 500,
@@ -302,23 +310,17 @@ export default function ListContractFile() {
                   style={{ width: "3em" }}
                 />
                 <Column header="Thao tác" body={(e: any) => {
-                  if (e.debits == null) {
-                    return ActionBody(
-                          e,
-                          "/ContractFile/detail",
-                          { route: "/ContractFile/delete", action: deleteContractFile },
-                          paramsPaginator,
-                          setParamsPaginator
-                      );
-                  } else {
-                    return ActionBody(
-                          e,
-                          "/ContractFile/detail",
-                          null,
-                          paramsPaginator,
-                          setParamsPaginator
-                      );
-                  }
+                  const actions = e.debits == null
+                    ? { route: "/ContractFile/delete", action: deleteContractFile }
+                    : null;
+                  return (
+                    <>
+                      <Link to={`/ContractFile/detail/${e.id}?${dateRange}`}>
+                        <Button type="button" icon="pi pi-eye" rounded outlined className="mr-2" />
+                      </Link>
+                      {ActionBody(e, null, actions, paramsPaginator, setParamsPaginator)}
+                    </>
+                  );
                 }} style={{ width: "6em" }} />
                 <Column field="accounting_date" header="Ngày lập" body={(e: any) => DateBody(e.accounting_date)} filter showFilterMenu={false} filterMatchMode="contains" />
                 <Column field="customerName" header="Khách hàng" filter showFilterMenu={false} filterMatchMode="contains" />

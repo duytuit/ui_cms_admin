@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody, } from "components/common/DataTable";
 import { GridForm } from "components/common/ListForm";
@@ -17,8 +18,8 @@ const Header = ({ _setParamsPaginator, _paramsPaginator }: any) => {
   const [filter, setFilter] = useState({
     name: "",
     customerDetailId: "",
-    fromDate: Helper.lastWeekString(),
-    toDate: Helper.toDayString(),
+    fromDate: _paramsPaginator.fromDate,
+    toDate: _paramsPaginator.toDate,
   });
   const { data: customerDetails } = useListCustomerDetailWithState({ status: 1});
   // --- chuyển sang options bằng useMemo ---
@@ -84,13 +85,16 @@ export default function ListMuaHang() {
   const [rows, setRows] = useState(20);
   const { data: suppliers } = useListSupplierDetailWithState({status: 2});
   const { data: employees } = useListEmployeeWithState({});
-  const [paramsPaginator, setParamsPaginator] = useState({
+  const [searchParams] = useSearchParams();
+  const [paramsPaginator, setParamsPaginator] = useState(() => ({
+    fromDate: searchParams.get("fromDate") ?? Helper.lastWeekString(),
+    toDate: searchParams.get("toDate") ?? Helper.toDayString(),
     pageNum: 1,
     pageSize: 20,
     first: 0,
     render: false,
     keyword: "",
-  });
+  }));
   const { data, loading, error, refresh } = useListMuahangNCC({
     params: paramsPaginator,
     debounce: 500,
@@ -165,7 +169,14 @@ export default function ListMuaHang() {
                     return ActionBody(
                         row,
                         "/debit/detailMuaHang",
-                        { route: "/debit/delete", action: deleteDebit },
+                        {
+                          route: "/debit/delete",
+                          action: deleteDebit,
+                          params: {
+                            fromDate: paramsPaginator.fromDate ?? "",
+                            toDate: paramsPaginator.toDate ?? "",
+                          },
+                        },
                         paramsPaginator,
                         setParamsPaginator
                     );

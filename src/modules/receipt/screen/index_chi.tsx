@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import { expenseListTotal, truncateReceiptApiAmount, parseReceiptAmount } from "./receiptAmount";
 import { useEffect, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody } from "components/common/DataTable";
 import { GridForm } from "components/common/ListForm";
@@ -21,8 +23,8 @@ import UpdateNgayHachToan from "modules/Debit/screen/update_ngayhachtoan";
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator }: any) => {
     const [filter, setFilter] = useState({
-        fromDate: Helper.lastWeekString(),
-        toDate: Helper.toDayString(),
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
     });
 
     useEffect(() => {
@@ -77,9 +79,9 @@ export default function ListReceiptChi() {
     fullname_giaonhan: { value: null, matchMode: FilterMatchMode.CONTAINS },
     lydochi: { value: null, matchMode: FilterMatchMode.CONTAINS },
     bill: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    total_amount: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    amount: { value: null, matchMode: FilterMatchMode.CONTAINS },
     tendoituong: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    total_with_vat: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    total: { value: null, matchMode: FilterMatchMode.CONTAINS },
     tenquy: { value: null, matchMode: FilterMatchMode.CONTAINS },
     hinhthuc: { value: null, matchMode: FilterMatchMode.CONTAINS },
     stk: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -94,14 +96,25 @@ export default function ListReceiptChi() {
     const [visible, setVisible] = useState(false);
     const [selectedId, setSelectedId] = useState<any>();
     const [accountingDate, setAccountingDate] = useState<any>();
-    const [paramsPaginator, setParamsPaginator] = useState({
+    const [searchParams] = useSearchParams();
+    const [paramsPaginator, setParamsPaginator] = useState(() => ({
+        fromDate: searchParams.get("fromDate") ?? Helper.lastWeekString(),
+        toDate: searchParams.get("toDate") ?? Helper.toDayString(),
         pageNum: 1,
         pageSize: 20,
         first: 0,
         render: false,
         type: CategoryEnum.country,
         keyword: "",
-    });
+    }));
+    const editActions = {
+        route: "/receipt/delete",
+        action: deleteReceipt,
+        params: {
+            fromDate: paramsPaginator.fromDate ?? "",
+            toDate: paramsPaginator.toDate ?? "",
+        },
+    };
     const { data, loading, error, refresh } = useListReceiptChi({
         params: {...paramsPaginator},
         debounce: 500,
@@ -153,8 +166,8 @@ export default function ListReceiptChi() {
                             hinhthuc: _hinhthuc?.name,
                             nguoitao: `${_nguoitao?.last_name ?? ""} ${_nguoitao?.first_name ?? ""}`.trim(),
                             sofile:_sofile?.file_number,
-                            amount: Helper.formatCurrency((row.amount ?? 0).toString()),
-                            total: Helper.formatCurrency((row.total ?? 0).toString()),
+                            amount: Helper.formatCurrency(truncateReceiptApiAmount(row.amount).toString()),
+                            total: Helper.formatCurrency(expenseListTotal(row).toString()),
                             typeReceipt: _typeReceipt?.name || "",
                             typeDoiTuong: _typeDoiTuong,
                         };
@@ -172,7 +185,7 @@ export default function ListReceiptChi() {
         });
 
         const sum = filtered.reduce((acc: any, item: any) => {
-            const val = parseInt(item[field]?.toString().replace(/\D/g, ""), 10) || 0;
+            const val = parseReceiptAmount(item[field]);
             return acc + val;
         }, 0);
 
@@ -232,7 +245,7 @@ export default function ListReceiptChi() {
                                                         return ActionBody(
                                                             row,
                                                             "/receipt/detail/chi",
-                                                            { route: "/receipt/delete", action: deleteReceipt },
+                                                            editActions,
                                                             paramsPaginator,
                                                             setParamsPaginator
                                                         );
@@ -242,7 +255,7 @@ export default function ListReceiptChi() {
                                                         return ActionBody(
                                                             row,
                                                             "/receipt/detail/chigiaonhan",
-                                                            { route: "/receipt/delete", action: deleteReceipt },
+                                                            editActions,
                                                             paramsPaginator,
                                                             setParamsPaginator
                                                         );

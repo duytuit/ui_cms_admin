@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActionBody, Column, TimeBody, DataTableClient, DateBody, ActionBodyWithIds } from "components/common/DataTable";
 import { Dropdown, GridForm, Input } from "components/common/ListForm";
-import { useHandleParamUrl } from "hooks/useHandleParamUrl";
+import { useDebitDetailParams } from "./useDebitDetailParams";
 import { classNames } from "primereact/utils";
 import { MyCalendar } from "components/common/MyCalendar";
 import { useListCustomerDetailWithState } from "modules/partner/service";
@@ -20,7 +20,12 @@ import { confirmFileGiaByIdFileGia } from "../api";
 // ✅ Component Header lọc dữ liệu
 const Header = ({ _setParamsPaginator, _paramsPaginator,_selectedRows,_setSelectedRows,refreshHasFileGia }: any) => {
     const dispatch = useDispatch();
-    const [filter, setFilter] = useState({ name: "", customerDetailId: "" ,fromDate:Helper.lastWeekString(),toDate:Helper.toDayString()});
+    const [filter, setFilter] = useState({
+        name: "",
+        customerDetailId: "",
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
+    });
     const { data: customerDetails } = useListCustomerDetailWithState({status:1});
     // --- chuyển sang options bằng useMemo ---
     const customerOptions = useMemo(() => {
@@ -141,7 +146,6 @@ const Header = ({ _setParamsPaginator, _paramsPaginator,_selectedRows,_setSelect
 
 export default function ListConfirmFileGia() {
     const employeeInfo = localStorage.getItem('employeeInfo') ? JSON.parse(localStorage.getItem('employeeInfo') || '{}') : null;
-    const { handleParamUrl } = useHandleParamUrl();
     const [selectedFileGiaRows, setSelectedFileGiaRows] = useState<any[]>([]);
     const [displayFileGia, setDisplayFileGia] = useState<any[]>([]);
     const [selectedDetail, setSelectedDetail] = useState<any[]>([]);
@@ -150,14 +154,7 @@ export default function ListConfirmFileGia() {
     const [visible, setVisible] = useState(false);
     const [first, setFirst] = useState(0);
     const [rows, setRows] = useState(20);
-    const [paramsPaginator, setParamsPaginator] = useState({
-      pageNum: 1,
-      pageSize: 20,
-      first: 0,
-      render: false,
-      keyword: "",
-      EmployeeId:employeeInfo?.id
-    });
+    const [paramsPaginator, setParamsPaginator] = useDebitDetailParams();
     const [filters, setFilters] = useState({
         global: { value: null, matchMode: FilterMatchMode.CONTAINS },
         file_number: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -170,7 +167,7 @@ export default function ListConfirmFileGia() {
         debit_cus_bill: { value: null, matchMode: FilterMatchMode.CONTAINS },
         cf_status_confirm: { value: null, matchMode: FilterMatchMode.EQUALS }
     });
-    const { data: listFileGia,loading, refresh:refreshHasFileGia } = useListContractFileHasFileGia({ params: {...paramsPaginator,},debounce: 500,});
+    const { data: listFileGia,loading, refresh:refreshHasFileGia } = useListContractFileHasFileGia({ params: { ...paramsPaginator, EmployeeId: employeeInfo?.id }, debounce: 500});
     const { data: listCustomer } = useListCustomerDetailWithState({status: 1});
     const { data: listEmployee } = useListEmployeeWithState({});
     const openDialogAdd = (id:number,cf_status_confirm:any) => {
@@ -185,7 +182,6 @@ export default function ListConfirmFileGia() {
     // ✅ Client-side pagination
     useEffect(() => {
         if (!listFileGia) return;
-        handleParamUrl(paramsPaginator);
         // gom debits
          const dataArray = Array.isArray(listFileGia?.data) ? listFileGia.data : [];
          const groupedHasFileGia = Object.values(

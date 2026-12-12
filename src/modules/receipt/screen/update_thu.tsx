@@ -1,7 +1,7 @@
 import { parseReceiptAmount, receiptTotal } from "./receiptAmount";
 
 import { AddForm, InputForm } from "components/common/AddForm";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Panel, RadioButton } from "components/uiCore";
 import { showToast } from "redux/features/toast";
@@ -26,6 +26,8 @@ export default function UpdateReceiptThu() {
   const [infos, setInfos] = useState<any>({vat:0,object:0,objectId:0,accountingDate:Helper.toDayString(),formOfPayment:1 });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const listRoute = "/receipt/ListReceiptThu" + search;
   const handleSubmit = (e: any) => {
     e.preventDefault();
     const receipt = {
@@ -54,7 +56,7 @@ export default function UpdateReceiptThu() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/receipt/ListReceiptThu");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -73,7 +75,7 @@ export default function UpdateReceiptThu() {
            dispatch(
              showToast({ ...listToast[0], detail: response.data.message })
            );
-           navigate("/receipt/ListReceiptThu");
+           navigate(listRoute);
          } else {
            dispatch(
              showToast({ ...listToast[2], detail: response.data.message })
@@ -205,7 +207,7 @@ export default function UpdateReceiptThu() {
         title="phiếu thu"
         loading={loading}
         onSubmit={handleSubmit}
-        routeList="/receipt/ListReceiptThu"
+        routeList={listRoute}
         route={Number(id) ? "/receipt/update" : "/receipt/create"}
       >
         <div className="field">
