@@ -1,4 +1,4 @@
-import { parseReceiptAmount, receiptTotal } from "./receiptAmount";
+import { normalizeExpenseInput, parseReceiptAmount, receiptTotal } from "./receiptAmount";
 
 import { AddForm, InputForm } from "components/common/AddForm";
 import { useNavigate, useParams } from "react-router-dom";
@@ -446,7 +446,7 @@ export default function UpdateReceiptChi() {
                   onChange={(e: any) =>
                     setNewProduct({
                       ...newProduct,
-                      amount: Helper.formatCurrency(e.target.value),
+                      amount: Helper.formatCurrency(normalizeExpenseInput(e.target.value, newProduct.amount)),
                     })
                   }
                   label="Số tiền"
@@ -485,8 +485,7 @@ export default function UpdateReceiptChi() {
                     if (!newProduct.note || !newProduct.amount)
                       return dispatch(showToast({ ...listToast[2], detail: "Nhập đủ thông tin mua hàng" }));
 
-                    // convert price về số khi push
-                    const numericPrice = parseInt(newProduct.amount.replace(/\D/g, ""), 10);
+                    const numericPrice = parseReceiptAmount(newProduct.amount);
 
                     setListProduct([
                       ...listProduct,
@@ -513,15 +512,10 @@ export default function UpdateReceiptChi() {
                       onChange={(e: any) => {
                         const updated = [...listProduct];
                         const rowData = { ...updated.find((item) => item === row) };
-                        // ✅ Chuyển price về số nguyên, loại bỏ ký tự không phải số
-                        const rawPrice =
-                          typeof e.target.value === "string"
-                            ? parseInt(e.target.value.replace(/\D/g, ""), 10) || 0
-                            : Number(e.target.value) || 0;
-                        rowData.amount = rawPrice;
-                          // ✅ Tính thành tiền mới nếu có VAT
-                        const vat = Number(rowData.vat) || 0;
-                        rowData.thanhTien = Math.round(rawPrice * (1 + vat / 100));
+                        const previous = Helper.formatCurrency(String(row.amount || 0));
+                        const input = Helper.formatCurrency(normalizeExpenseInput(e.target.value, previous));
+                        rowData.amount = parseReceiptAmount(input);
+                        rowData.thanhTien = receiptTotal(rowData.amount, rowData.vat);
                         const index = updated.findIndex((item) => item === row);
                         updated[index] = rowData;
                         setListProduct(updated);
