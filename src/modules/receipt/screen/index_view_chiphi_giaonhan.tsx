@@ -30,18 +30,22 @@ const Header = ({ _setParamsPaginator, _paramsPaginator}: any) => {
     }, [customerDetails]);
      const { data: employees } = useListEmployeeWithState({});
     // lấy ra nhân viên giao nhận với departmentid = 3
-    const giaoNhanOptions = useMemo(() => {
-      if (!Array.isArray(employees)) return [];
-
-      return employees.filter((x: any) =>
-          Array.isArray(x.employee_departments) &&
-          x.employee_departments[0]?.department_id === 3
-        )
-        .map((x: any, index: number) => ({
-          label: `${index + 1}. ${x.last_name ?? ""} ${x.first_name ?? ""}`.trim(),
-          value: x.id,
-        }));
-    }, [employees]);
+     const giaoNhanOptions = useMemo(() => {
+       if (!Array.isArray(employees)) return [];
+       return employees
+         .filter(
+           (x: any) =>
+             Array.isArray(x.employee_departments) &&
+             x.employee_departments.some(
+               (department: any) => department?.department_id === 3,
+             ),
+         )
+         .map((x: any, index: number) => ({
+           label:
+             `${index + 1}. ${x.last_name ?? ""} ${x.first_name ?? ""}`.trim(),
+           value: x.id,
+         }));
+     }, [employees]);
  
     useEffect(() => {
         // Mỗi khi filter thay đổi => cập nhật params

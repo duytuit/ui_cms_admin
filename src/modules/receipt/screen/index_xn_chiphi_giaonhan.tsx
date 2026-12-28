@@ -36,7 +36,7 @@ const Header = ({ _setParamsPaginator, _paramsPaginator}: any) => {
 
       return employees.filter((x: any) =>
           Array.isArray(x.employee_departments) &&
-          x.employee_departments[0]?.department_id === 3
+          x.employee_departments.some((department: any) => department?.department_id === 3)
         )
         .map((x: any, index: number) => ({
           label: `${index + 1}. ${x.last_name ?? ""} ${x.first_name ?? ""}`.trim(),
