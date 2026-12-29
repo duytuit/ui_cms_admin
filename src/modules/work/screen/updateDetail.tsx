@@ -419,7 +419,13 @@ export default function UpdateDetailWork() {
             <button className="p-button p-button-sm p-button-outlined">Edit</button>
             <button
               className="p-button p-button-sm p-button-outlined p-button-secondary"
-              onClick={() => navigate("/work/list")}
+              onClick={() => {
+                const listParams = new URLSearchParams(searchParams);
+                listParams.delete("childId");
+                listParams.delete("childWorkId");
+                const query = listParams.toString();
+                navigate(query ? `/work/list?${query}` : "/work/list");
+              }}
             >
               Trở về
             </button>

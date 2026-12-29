@@ -9,7 +9,7 @@ import { Splitter } from "primereact/splitter";
 import { Helper } from "utils/helper";
 import { FilterMatchMode } from "primereact/api";
 import { MyCalendar } from "components/common/MyCalendar";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useListEmployeeWithState } from "modules/employee/service";
 
 const getStatusInfo = (row: any, progress: number) => {
@@ -108,7 +108,12 @@ const mapWorkTree = (items: any[], employees: any[] = []) => {
 };
 
 const Header = ({ _setParamsPaginator, _paramsPaginator, employeeOptions }: any) => {
-    const [filter, setFilter] = useState({ name: "", AssigneeId: "", fromDate: Helper.lastWeekString(), toDate: Helper.toDayString() });
+    const [filter, setFilter] = useState({
+        name: "",
+        AssigneeId: "",
+        fromDate: _paramsPaginator.fromDate,
+        toDate: _paramsPaginator.toDate,
+    });
 
     useEffect(() => {
         _setParamsPaginator((prev: any) => ({
@@ -175,8 +180,9 @@ const Header = ({ _setParamsPaginator, _paramsPaginator, employeeOptions }: any)
     );
 };
 
-export default function ListWork() {
+export default function ListWorkV2() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const { handleParamUrl } = useHandleParamUrl();
     const [displayData, setDisplayData] = useState<any[]>([]);
     const [filters, setFilters] = useState({
@@ -196,6 +202,8 @@ export default function ListWork() {
         pageSize: 20,
         first: 0,
         keyword: "",
+        fromDate: searchParams.get("fromDate") ?? Helper.lastWeekString(),
+        toDate: searchParams.get("toDate") ?? Helper.toDayString(),
     });
 
     const { data, loading, refresh } = useListWork({
@@ -207,6 +215,7 @@ export default function ListWork() {
         if (workId == null || !window.confirm("Bạn có chắc muốn xóa công việc này không?")) return;
 
         try {
+            handleParamUrl(paramsPaginator);
             await deleteWork({ id: workId });
             await refresh();
         } catch {
@@ -248,7 +257,7 @@ export default function ListWork() {
                         >
 
                             <Column
-                                header="Nội dung công việc"
+                                header="Nội dung công việc 123"
                                 field="name"
                                 filter showFilterMenu={false} filterMatchMode="contains"
                                 body={(row: any) => {
@@ -330,7 +339,11 @@ export default function ListWork() {
                                                                         </button>
                                                                         <button
                                                                             type="button"
-                                                                            onClick={() => navigate(`/work/updateDetail/${row?.id}?childId=${item?.id}`)}
+                                                                            onClick={() => {
+                                                                                const detailParams = new URLSearchParams(searchParams);
+                                                                                detailParams.set("childId", String(item?.id));
+                                                                                navigate(`/work/updateDetail/${row?.id}?${detailParams.toString()}`);
+                                                                            }}
                                                                             style={{
                                                                                 border: "none",
                                                                                 background: "#2563eb",
